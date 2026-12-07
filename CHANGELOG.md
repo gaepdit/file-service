@@ -1,5 +1,9 @@
 # Changelog
 
+## [3.7.0] - 2026-12-07
+
+- Added an overload to `AzureBlobStorage` to explicitly provide the `ClientId` and `ClientSecret` for authentication.
+
 ## [3.6.0] - 2026-12-07
 
 - Added support for .NET 11.
@@ -96,3 +100,4 @@ _Initial release._
 [3.4.0]: https://github.com/gaepdit/file-service/releases/tag/v3.4.0
 [3.5.0]: https://github.com/gaepdit/file-service/releases/tag/v3.5.0
 [3.6.0]: https://github.com/gaepdit/file-service/releases/tag/v3.6.0
+[3.7.0]: https://github.com/gaepdit/file-service/releases/tag/v3.7.0
