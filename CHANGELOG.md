@@ -1,5 +1,11 @@
 # Changelog
 
+## [3.6.0] - 2026-12-07
+
+- Added support for .NET 11.
+- Removed support for .NET 8 & 9.
+- (.NET 10 is still supported.)
+
 ## [3.5.0] - 2026-10-14
 
 - Updated dependencies.
@@ -89,3 +95,4 @@ _Initial release._
 [3.3.3]: https://github.com/gaepdit/file-service/releases/tag/v3.3.3
 [3.4.0]: https://github.com/gaepdit/file-service/releases/tag/v3.4.0
 [3.5.0]: https://github.com/gaepdit/file-service/releases/tag/v3.5.0
+[3.6.0]: https://github.com/gaepdit/file-service/releases/tag/v3.6.0
