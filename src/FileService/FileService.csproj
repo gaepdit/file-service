@@ -2,7 +2,7 @@
 
     <PropertyGroup>
         <Version>3.5.0</Version>
-        <TargetFrameworks>net8.0;net9.0;net10.0</TargetFrameworks>
+        <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
         <Nullable>enable</Nullable>
         <IsPackable>true</IsPackable>
         <RootNamespace>GaEpd.FileService</RootNamespace>
@@ -11,7 +11,7 @@
         <Company>Georgia EPD</Company>
         <Title>Georgia EPD-IT FileService Library</Title>
         <Description>File service library with implementations</Description>
-        <Copyright>Copyright (c) State of Georgia 2025</Copyright>
+        <Copyright>Copyright (c) State of Georgia 2026</Copyright>
         <PackageLicenseExpression>Unlicense</PackageLicenseExpression>
         <PackageProjectUrl>https://github.com/gaepdit/file-service</PackageProjectUrl>
         <PackageIcon>epd-icon-tile.png</PackageIcon>
