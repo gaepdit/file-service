@@ -12,7 +12,7 @@ public class AzureBlobStorage : IFileService
     private readonly BlobContainerClient _containerClient;
 
     /// <summary>
-    /// Initializes a new instance of the AzureBlobStorage class.
+    /// Initializes a new instance of the <see cref="AzureBlobStorage"/> class.
     /// </summary>
     /// <param name="accountName">The Azure storage account name.</param>
     /// <param name="container">The blob storage container.</param>
@@ -27,6 +27,27 @@ public class AzureBlobStorage : IFileService
         var credential = string.IsNullOrEmpty(tenantId)
             ? new DefaultAzureCredential()
             : new DefaultAzureCredential(new DefaultAzureCredentialOptions { TenantId = tenantId });
+        var serviceClient = new BlobServiceClient(serviceUri, credential);
+        _containerClient = serviceClient.GetBlobContainerClient(container);
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="AzureBlobStorage"/> class.
+    /// </summary>
+    /// <param name="accountName">The Azure storage account name.</param>
+    /// <param name="container">The blob storage container.</param>
+    /// <param name="tenantId">The Azure Tenant ID.</param>
+    /// <param name="clientId">The Azure Client ID.</param>
+    /// <param name="clientSecret">The Azure Client ID.</param>
+    /// <param name="basePath">(Optional) A path defining where the files will be stored within the container.</param>
+    public AzureBlobStorage(string accountName, string container, string tenantId, string clientId, string clientSecret,
+        string basePath = "")
+    {
+        Guard.NotNullOrWhiteSpace(accountName);
+        Guard.NotNullOrWhiteSpace(container);
+        _basePath = basePath;
+        var serviceUri = new Uri($"https://{accountName}.blob.core.windows.net");
+        var credential = new ClientSecretCredential(tenantId, clientId, clientSecret);
         var serviceClient = new BlobServiceClient(serviceUri, credential);
         _containerClient = serviceClient.GetBlobContainerClient(container);
     }
