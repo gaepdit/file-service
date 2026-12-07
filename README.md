@@ -51,9 +51,11 @@ And add the following section to your `appsettings.json` configuration file:
     "NetworkDomain": "",
     "NetworkPassword": "",
     "AzureAccountName": "",
-    "AzureTenantId": "",
     "BlobContainer": "",
-    "BlobBasePath": ""
+    "BlobBasePath": "",
+    "AzureTenantId": "",
+    "ClientId": "",
+    "ClientSecret": ""
   }
 }
 ```
@@ -66,8 +68,9 @@ Other settings only need to be included if required by the selected implementati
 * If `FileSystem` is chosen, then `FileSystemBasePath` is required. `NetworkUsername`, `NetworkDomain`, and
   `NetworkPassword` can be provided if needed. Other settings are ignored.
 
-* If `AzureBlobStorage` is chosen, then `AzureAccountName` and `BlobContainer` are required. `BlobBasePath` and
-  `AzureTenantId` can be provided if needed. Other settings are ignored.
+* If `AzureBlobStorage` is chosen, then `AzureAccountName` and `BlobContainer` are required. `BlobBasePath`,
+  `AzureTenantId`, `ClientId`, and `ClientSecret` can be provided if needed. Settings related to `FileSystem` are
+  ignored.
 
 Alternatively, you can directly register one of the implementations as shown in the sections below.
 
@@ -82,15 +85,13 @@ builder.Services.AddSingleton<IFileService, InMemory>();
 
 ### File System
 
-The file system implementation writes files to a local or network drive. The `basePath` parameter is required and
-defines where the files will be stored. If `basePath` doesn't exist in the file system, it will be created.
+The file system implementation writes files to a local or network drive. The base path is required and defines where
+the files will be stored. If this path doesn't exist in the file system, it will be created. If a Windows Identity is
+required to access the desired file location, provide the Network Username, Domain, and Password.
 
 ```csharp
 builder.Services.AddTransient<IFileService, FileSystem>(_ => new FileSystem(basePath));
 ```
-
-If a Windows Identity is required to access the desired file location, use the overload that accepts `username`,
-`domain`, and `password` parameters in the constructor.
 
 ```csharp
 builder.Services.AddTransient<IFileService, FileSystem>(_ => new FileSystem(basePath, username, domain, password));
@@ -99,19 +100,26 @@ builder.Services.AddTransient<IFileService, FileSystem>(_ => new FileSystem(base
 ### Azure Blob Storage
 
 The Azure Blob Storage service requires an Azure account and an existing Blob Storage container. (The service does not
-attempt to create the container if it does not exist.) The `basePath` parameter is optional and is prepended to file
+attempt to create the container if it does not exist.) If the optional base path is provided, it is prepended to file
 names as a path segment.
 
-The `tenantId` parameter is also optional and specifies the ID of the tenant to which the credential will authenticate
-by default. (This is useful in multi-tenant situations where the desired Tenant ID is not the default.)
+The Tenant ID is optional and specifies the ID of the Azure tenant to which the credential will authenticate by default.
+(This is useful in multi-tenant situations where the desired Tenant ID is not the default.) If the Tenant ID is
+specified, then a Client ID and Client Secret are also required.
+
+*Important: The Client Secret should be stored securely using a secure secret storage mechanism like Azure Key Vault. Do
+not store this value in plain text.*
 
 ```csharp
 builder.Services.AddSingleton<IFileService, AzureBlobStorage>(_ => new AzureBlobStorage(accountName, container, basePath, tenantId));
 ```
 
+```csharp
+builder.Services.AddSingleton<IFileService, AzureBlobStorage>(_ => new AzureBlobStorage(accountName, container, tenantId, clientId, clientSecret, basePath));
+```
+
 #### Azure Blob Storage Authentication
 
-This library uses the
-[`DefaultAzureCredential`](https://learn.microsoft.com/en-us/dotnet/azure/sdk/authentication/?tabs=command-line#defaultazurecredential)
-class to authenticate with Azure Blob Storage. Review the documentation
-on [using developer accounts during local development](https://learn.microsoft.com/en-us/dotnet/azure/sdk/authentication/local-development-dev-accounts?tabs=azure-portal%2Csign-in-azure-powershell%2Ccommand-line).
+Review the documentation on
+[`DefaultAzureCredential`](https://learn.microsoft.com/en-us/dotnet/azure/sdk/authentication/credential-chains?tabs=dac#defaultazurecredential-overview)
+and [using developer accounts during local development](https://learn.microsoft.com/en-us/dotnet/azure/sdk/authentication/local-development-dev-accounts?tabs=azure-portal%2Csign-in-azure-powershell).

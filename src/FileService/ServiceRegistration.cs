@@ -32,8 +32,8 @@ public static class ServiceRegistration
                     throw new ConfigurationErrorsException(
                         "The File System Base Path must be supplied when using the File System implementation.");
 
-                if (string.IsNullOrWhiteSpace(settings.NetworkUsername) &&
-                    string.IsNullOrWhiteSpace(settings.NetworkDomain) &&
+                if (string.IsNullOrWhiteSpace(settings.NetworkUsername) ||
+                    string.IsNullOrWhiteSpace(settings.NetworkDomain) ||
                     string.IsNullOrWhiteSpace(settings.NetworkPassword))
                 {
                     services.AddTransient<IFileService, FileSystem>(_ => new FileSystem(settings.FileSystemBasePath));
@@ -52,9 +52,18 @@ public static class ServiceRegistration
                     throw new ConfigurationErrorsException(
                         "The Azure account name and blob storage container name must be supplied when using the Azure Blob Storage implementation.");
 
-                services.AddSingleton<IFileService, AzureBlobStorage>(_ =>
-                    new AzureBlobStorage(settings.AzureAccountName, settings.BlobContainer, settings.BlobBasePath,
-                        settings.AzureTenantId));
+                if (string.IsNullOrEmpty(settings.ClientId) || string.IsNullOrEmpty(settings.ClientSecret))
+                {
+                    services.AddSingleton<IFileService, AzureBlobStorage>(_ =>
+                        new AzureBlobStorage(settings.AzureAccountName, settings.BlobContainer, settings.BlobBasePath,
+                            settings.AzureTenantId));
+                }
+                else
+                {
+                    services.AddSingleton<IFileService, AzureBlobStorage>(_ =>
+                        new AzureBlobStorage(settings.AzureAccountName, settings.BlobContainer, settings.AzureTenantId,
+                            settings.ClientId, settings.ClientSecret, settings.BlobBasePath));
+                }
 
                 break;
 
